@@ -360,5 +360,68 @@
     <script src="../assets/js/selecionar-perfil.js"></script>
     <script src="../assets/js/carrossel-sobrenos.js"></script>
     <script src="../assets/js/scroll-reveal.js"></script>
+    
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("formContato");
+    const mensagemSucesso = document.getElementById("mensagemSucesso");
+
+    // Esconde a mensagem de sucesso ao carregar a página
+    mensagemSucesso.style.display = "none";
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const botao = form.querySelector('button[type="submit"]');
+        const textoOriginal = botao.textContent;
+
+        botao.disabled = true;
+        botao.textContent = "Enviando...";
+
+        try {
+            const resposta = await fetch(form.action, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify(
+                    Object.fromEntries(new FormData(form))
+                )
+            });
+
+            const resultado = await resposta.json();
+
+            console.log("Resposta do FormSubmit:", resultado);
+
+            if (
+                !resposta.ok ||
+                String(resultado.success).toLowerCase() !== "true"
+            ) {
+                throw new Error(
+                    resultado.message || "O serviço recusou o envio."
+                );
+            }
+
+            form.reset();
+            form.style.display = "none";
+            mensagemSucesso.style.display = "block";
+
+        } catch (erro) {
+            console.error("Erro detalhado:", erro);
+
+            alert(
+                "Falha ao enviar mensagem:\n\n" +
+                erro.message
+            );
+
+        } finally {
+            botao.disabled = false;
+            botao.textContent = textoOriginal;
+        }
+    });
+});
+</script>
+
 </body>
 </html>
